@@ -15,6 +15,8 @@ npm run open
 
 This starts Agentscape and opens http://127.0.0.1:47821/ in your browser. Leave the terminal running. (`npm start` does the same without opening the browser.)
 
+To close Agentscape, press **Ctrl+C** in that terminal, or close the terminal window. Closing the browser tab alone doesn't stop it. While it's closed, your Claude sessions work exactly as normal; their hooks just have nothing to report to.
+
 To watch it work without real agents, run this in a second terminal:
 
 ```powershell
@@ -61,7 +63,7 @@ To look at another time of day, press **T** or click **⏱ time** and drag the s
 
 ## Where progress is saved
 
-The teahouse progress is stored in `%APPDATA%\agentscape\camp-state.json`. Delete that file to start a new camp.
+The teahouse progress is stored in `.agentscape\camp-state.json` in your user folder (for example `C:\Users\you\.agentscape`). Delete that file to start a new camp.
 
 Settings: `PORT` changes the port (default 47821; reinstall the hooks after changing it). `AGENTSCAPE_DATA_DIR` changes where progress is saved.
 

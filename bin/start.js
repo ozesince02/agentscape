@@ -10,6 +10,7 @@ try {
   console.log(`\n  🏔  Agentscape is running at ${url}\n`);
   console.log(`  Progress: ${camp.stones} tasks finished (saved in ${camp.dataDir})\n`);
   console.log('  Leave this window open. Your Claude Code hooks send events here.');
+  console.log('  To close Agentscape, press Ctrl+C in this window (or just close it).');
   console.log('  Try it without Claude: open another terminal and run  npm run demo\n');
   if (process.argv.includes('--open')) {
     const cmd = process.platform === 'win32' ? `start "" "${url}"` : process.platform === 'darwin' ? `open "${url}"` : `xdg-open "${url}"`;
