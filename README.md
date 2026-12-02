@@ -1,6 +1,6 @@
-# Himal Camp
+# Agentscape
 
-A tiny Himalayan camp in 3D where your Claude Code agents are the workers.
+A live 3D world for your Claude Code agents. Each agent is a worker at a small Himalayan camp, and you can see at a glance who is busy, who is idle and who needs you.
 
 Each Claude Code session is a trekker at a camp floating above a sea of clouds. When you give an agent a task, its worker gets up from the campfire and goes to work. Every finished task adds a stone to a teahouse that grows over the days: stone walls, then the roof, the chimney, and prayer flags. After that the workers start stacking cairns around the camp. The sky follows the real time of day, with sunrise and sunset worked out for a Himalayan location you pick.
 
@@ -27,7 +27,7 @@ npm run demo
 npm run hooks:install
 ```
 
-This adds hooks to `~/.claude/settings.json`, which applies to Claude Code in the terminal, the desktop app and IDEs. A backup of the file is saved next to it first. Each hook is one `curl` call that sends the event to `http://127.0.0.1:47821`. If Himal Camp isn't running, the call fails instantly and Claude Code carries on as normal.
+This adds hooks to `~/.claude/settings.json`, which applies to Claude Code in the terminal, the desktop app and IDEs. A backup of the file is saved next to it first. Each hook is one `curl` call that sends the event to `http://127.0.0.1:47821`. If Agentscape isn't running, the call fails instantly and Claude Code carries on as normal.
 
 New sessions show up as workers. Sessions that were already open pick up the hooks after a restart.
 
@@ -61,9 +61,9 @@ To look at another time of day, press **T** or click **⏱ time** and drag the s
 
 ## Where progress is saved
 
-The teahouse progress is stored in `%APPDATA%\himal-camp\camp-state.json`. Delete that file to start a new camp.
+The teahouse progress is stored in `%APPDATA%\agentscape\camp-state.json`. Delete that file to start a new camp.
 
-Settings: `PORT` changes the port (default 47821; reinstall the hooks after changing it). `HIMAL_DATA_DIR` changes where progress is saved.
+Settings: `PORT` changes the port (default 47821; reinstall the hooks after changing it). `AGENTSCAPE_DATA_DIR` changes where progress is saved.
 
 ## Make a Windows app
 

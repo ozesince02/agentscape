@@ -16,9 +16,15 @@ const THREE_DIR = path.join(ROOT, 'node_modules', 'three');
 export const DEFAULT_PORT = 47821;
 
 export function defaultDataDir() {
-  if (process.env.HIMAL_DATA_DIR) return process.env.HIMAL_DATA_DIR;
+  if (process.env.AGENTSCAPE_DATA_DIR) return process.env.AGENTSCAPE_DATA_DIR;
   const base = process.env.APPDATA || path.join(os.homedir(), '.config');
-  return path.join(base, 'himal-camp');
+  const dir = path.join(base, 'agentscape');
+  // Carry over progress saved under the project's old name.
+  const old = path.join(base, 'himal-camp');
+  if (!fs.existsSync(dir) && fs.existsSync(old)) {
+    try { fs.cpSync(old, dir, { recursive: true }); } catch { /* start fresh */ }
+  }
+  return dir;
 }
 
 const MIME = {
@@ -98,7 +104,7 @@ export function startServer({ port = DEFAULT_PORT, host = '127.0.0.1', dataDir =
     }
 
     if (p === '/api/state') {
-      res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ app: 'himal-camp', ...camp.snapshot() }));
+      res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ app: 'agentscape', ...camp.snapshot() }));
       return;
     }
 

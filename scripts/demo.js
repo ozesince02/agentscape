@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Sends pretend Claude Code hook events to a running Himal Camp, so you can
+// Sends pretend Claude Code hook events to a running Agentscape, so you can
 // watch the workers without real agents.   npm run demo   (add -- --loop to repeat)
 
 import { DEFAULT_PORT } from '../src/server.js';
@@ -15,7 +15,7 @@ async function send(session, event, extra = {}) {
   try {
     await fetch(URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   } catch {
-    console.error(`Could not reach Himal Camp at ${URL}. Start it first with: npm start`);
+    console.error(`Could not reach Agentscape at ${URL}. Start it first with: npm start`);
     process.exit(1);
   }
 }

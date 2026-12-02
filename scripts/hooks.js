@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Adds (or removes) the Claude Code hooks that send events to Himal Camp.
+// Adds (or removes) the Claude Code hooks that send events to Agentscape.
 //   npm run hooks:install     -> adds hooks to ~/.claude/settings.json (backup made first)
 //   npm run hooks:uninstall   -> removes only the hooks this script added
 //
-// Each hook is a single curl call to the local server. If Himal Camp isn't
+// Each hook is a single curl call to the local server. If Agentscape isn't
 // running, curl fails instantly and `|| true` keeps Claude Code unaffected.
 
 import fs from 'node:fs';
@@ -11,7 +11,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { DEFAULT_PORT } from '../src/server.js';
 
-const MARKER = 'src=himal-camp';
+const MARKER = 'src=agentscape';
+const OLD_MARKERS = ['src=himal-camp']; // hooks from before the rename are cleaned up too
 const port = Number(process.env.PORT) || DEFAULT_PORT;
 const COMMAND = `curl -s -m 2 -o /dev/null -X POST -H "Content-Type: application/json" --data-binary @- "http://127.0.0.1:${port}/api/event?${MARKER}" || true`;
 
@@ -34,7 +35,7 @@ function readSettings() {
 }
 
 function isOurs(group) {
-  return Array.isArray(group?.hooks) && group.hooks.some((h) => typeof h.command === 'string' && h.command.includes(MARKER));
+  return Array.isArray(group?.hooks) && group.hooks.some((h) => typeof h.command === 'string' && [MARKER, ...OLD_MARKERS].some((m) => h.command.includes(m)));
 }
 
 function strip(settings) {
@@ -50,7 +51,7 @@ function strip(settings) {
 function write(settings) {
   fs.mkdirSync(path.dirname(settingsPath), { recursive: true });
   if (fs.existsSync(settingsPath)) {
-    const backup = `${settingsPath}.himal-backup-${Date.now()}`;
+    const backup = `${settingsPath}.agentscape-backup-${Date.now()}`;
     fs.copyFileSync(settingsPath, backup);
     console.log(`Backup saved: ${backup}`);
   }
@@ -64,11 +65,11 @@ if (mode === 'install') {
   for (const ev of TOOL_EVENTS) (settings.hooks[ev] ||= []).push({ matcher: '*', hooks: [hook] });
   for (const ev of OTHER_EVENTS) (settings.hooks[ev] ||= []).push({ hooks: [hook] });
   write(settings);
-  console.log(`Himal Camp hooks added to ${settingsPath}.`);
+  console.log(`Agentscape hooks added to ${settingsPath}.`);
   console.log('New Claude Code sessions will now show up as workers. Sessions already open pick them up after a restart.');
 } else if (mode === 'uninstall') {
   write(strip(readSettings()));
-  console.log(`Himal Camp hooks removed from ${settingsPath}.`);
+  console.log(`Agentscape hooks removed from ${settingsPath}.`);
 } else {
   console.log('Usage: node scripts/hooks.js install|uninstall');
   process.exit(1);

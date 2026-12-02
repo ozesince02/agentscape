@@ -15,7 +15,7 @@ async function getUrl() {
     if (err.code === 'EADDRINUSE') {
       const url = `http://127.0.0.1:${DEFAULT_PORT}/`;
       const res = await fetch(url + 'api/state').then((r) => r.json()).catch(() => null);
-      if (res?.app === 'himal-camp') return url;
+      if (res?.app === 'agentscape') return url;
     }
     throw err;
   }
@@ -33,7 +33,7 @@ if (!app.requestSingleInstanceLock()) {
     win = new BrowserWindow({
       width: 1400,
       height: 860,
-      title: 'Himal Camp',
+      title: 'Agentscape',
       backgroundColor: '#0b1020',
       autoHideMenuBar: true,
       webPreferences: { backgroundThrottling: false },

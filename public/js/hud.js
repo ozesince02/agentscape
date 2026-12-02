@@ -5,7 +5,7 @@ import { ACTIVITY, shortTool } from './workers.js';
 
 const $ = (sel) => document.querySelector(sel);
 const fmt = (d) => (d ? d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '--:--');
-const STORAGE_KEY = 'himal-camp.location';
+const STORAGE_KEY = 'agentscape.location';
 
 export class Hud {
   constructor({ teahouse, workers }) {
@@ -16,7 +16,7 @@ export class Hud {
     this.lastCrewKey = '';
     this.timesKey = '';
 
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('himal-camp.location');
     this.location = LOCATIONS.find((l) => l.id === saved) || LOCATIONS[0];
 
     const sel = $('#location');
@@ -109,7 +109,7 @@ export class Hud {
       $('#empty').hidden = crew.length > 0;
       $('#crew').hidden = crew.length === 0;
       const waiting = rows.filter((r) => r.cls === 'urgent').length;
-      document.title = waiting ? `(${waiting}❗) Himal Camp` : 'Himal Camp';
+      document.title = waiting ? `(${waiting}❗) Agentscape` : 'Agentscape';
     }
   }
 }

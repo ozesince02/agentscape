@@ -1,7 +1,7 @@
 {
-  "name": "himal-camp",
+  "name": "agentscape",
   "version": "0.1.0",
-  "description": "A tiny Himalayan camp where your Claude Code agents are the workers.",
+  "description": "A live 3D world where your Claude Code agents are workers building a Himalayan camp.",
   "type": "module",
   "main": "electron/main.js",
   "scripts": {
@@ -13,8 +13,8 @@
     "build:exe": "electron-builder --win"
   },
   "build": {
-    "appId": "local.himalcamp.app",
-    "productName": "Himal Camp",
+    "appId": "local.agentscape.app",
+    "productName": "Agentscape",
     "files": [
       "bin/**",
       "src/**",
