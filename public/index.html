@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Himal Camp</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three/build/three.module.js",
+        "three/addons/": "/vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="scene"></div>
+
+  <section class="card" id="progress-card">
+    <h1><span class="logo">▲</span> Himal Camp</h1>
+    <div class="stage-row"><span id="stage">Stone walls</span><span id="stage-count">0 / 0</span></div>
+    <div class="bar"><div id="bar-fill"></div></div>
+    <div class="muted" id="stones">0 tasks finished</div>
+  </section>
+
+  <section class="card" id="time-card">
+    <div class="clock-row">
+      <div id="clock">--:--</div>
+      <div>
+        <div id="phase">—</div>
+        <div class="muted" id="phase-note"></div>
+      </div>
+    </div>
+    <div class="loc-row">
+      <label class="loc"><span>📍</span><select id="location" aria-label="Location for sunrise and sunset"></select></label>
+      <span class="muted" id="sun-times"></span>
+    </div>
+    <div class="preview-badge">previewing</div>
+  </section>
+
+  <section class="card" id="crew" hidden>
+    <h2>Crew <span id="crew-count">0</span></h2>
+    <ul id="crew-list"></ul>
+  </section>
+
+  <section class="card" id="empty" hidden>
+    <strong>The camp is quiet.</strong>
+    <p>Start a Claude Code session and a worker will walk up the trail. No hooks yet? Run <code>npm run hooks:install</code>. Just looking? Run <code>npm run demo</code>.</p>
+  </section>
+
+  <div id="bottom-right">
+    <button id="preview-toggle" title="Preview another time of day (T)">⏱ time</button>
+    <div id="conn"><span class="led"></span><span class="text">connecting…</span></div>
+  </div>
+
+  <section class="card" id="preview" hidden>
+    <div class="preview-head"><span>Preview time of day</span><strong id="preview-label">--:--</strong></div>
+    <input type="range" id="preview-slider" min="0" max="1439" step="1" />
+    <button id="preview-live">Back to live</button>
+  </section>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

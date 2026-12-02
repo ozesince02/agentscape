@@ -16,6 +16,7 @@ const THREE_DIR = path.join(ROOT, 'node_modules', 'three');
 export const DEFAULT_PORT = 47821;
 
 export function defaultDataDir() {
+  if (process.env.HIMAL_DATA_DIR) return process.env.HIMAL_DATA_DIR;
   const base = process.env.APPDATA || path.join(os.homedir(), '.config');
   return path.join(base, 'himal-camp');
 }
