@@ -6,6 +6,7 @@
   "main": "electron/main.js",
   "scripts": {
     "start": "node bin/start.js",
+    "open": "node bin/start.js --open",
     "demo": "node scripts/demo.js",
     "hooks:install": "node scripts/hooks.js install",
     "hooks:uninstall": "node scripts/hooks.js uninstall",

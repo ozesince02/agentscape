@@ -10,10 +10,10 @@ Needs [Node.js](https://nodejs.org) 18 or newer.
 
 ```powershell
 npm install
-npm start
+npm run open
 ```
 
-Open http://127.0.0.1:47821/ and leave the terminal running.
+This starts Agentscape and opens http://127.0.0.1:47821/ in your browser. Leave the terminal running. (`npm start` does the same without opening the browser.)
 
 To watch it work without real agents, run this in a second terminal:
 

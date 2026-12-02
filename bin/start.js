@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Run Agentscape as a local web page: `npm start` (add `-- --open` to open the browser).
+// Run Agentscape as a local web page: `npm start`, or `npm run open` to also open the browser.
 import { exec } from 'node:child_process';
 import { startServer, DEFAULT_PORT } from '../src/server.js';
 
