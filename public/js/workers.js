@@ -177,7 +177,7 @@ class Worker {
   setData(d) {
     if (d.state !== 'waiting') this.waitPos = null;
     this.data = d;
-    this.labelEl.textContent = d.parentId ? `↳ ${d.name}` : d.name;
+    this.labelEl.textContent = d.parentId ? `${d.name} · helper` : d.name;
   }
 
   leave() {

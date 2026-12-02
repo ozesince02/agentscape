@@ -82,25 +82,52 @@ window.addEventListener('resize', () => {
 
 const clock = new THREE.Clock();
 let hudTimer = 0;
-function frame() {
-  const dt = Math.min(clock.getDelta(), 0.1);
-  const t = clock.elapsedTime;
+let simTime = 0;
+
+// Advance the camp by `elapsed` seconds, in small steps so walking stays smooth.
+function simulate(elapsed) {
+  let left = Math.min(elapsed, 30);
+  let env;
   const date = hud.currentDate();
-  const env = sky.update(date, hud.location.lat, hud.location.lng, camera);
-  world.update(dt, t, env);
-  teahouse.update(dt, t, env);
-  workers.update(dt, t);
-  hudTimer -= dt;
+  do {
+    const dt = Math.min(left, 0.1);
+    left -= dt;
+    simTime += dt;
+    env = sky.update(date, hud.location.lat, hud.location.lng, camera);
+    world.update(dt, simTime, env);
+    teahouse.update(dt, simTime, env);
+    workers.update(dt, simTime);
+    hudTimer -= dt;
+  } while (left > 1e-6);
   if (hudTimer <= 0) { hud.update(env, date); hudTimer = 0.25; }
+}
+
+function render() {
   // Drift slowly around the camp after two idle minutes.
   if (!controls.autoRotate && performance.now() - lastInput > 120000) controls.autoRotate = true;
   controls.update();
   updateLens();
   renderer.render(scene, camera);
   labels.render(scene, camera);
+}
+
+function frame() {
+  if (!document.hidden) {
+    simulate(Math.min(clock.getDelta(), 0.1));
+    render();
+  }
   requestAnimationFrame(frame);
 }
 frame();
 
+// Browsers pause animation frames in hidden tabs and minimized windows.
+// Keep the camp going (about once a second) so stones still get placed.
+setInterval(() => {
+  if (!document.hidden) return;
+  simulate(clock.getDelta());
+  render();
+}, 1000);
+document.addEventListener('visibilitychange', () => clock.getDelta());
+
 // Handy for debugging in the browser console.
-window.__camp = { scene, camera, controls, sky, world, teahouse, workers, hud, renderer };
+window.__camp = { scene, camera, controls, sky, world, teahouse, workers, hud, renderer, tick: (s = 0.1) => { simulate(s); render(); } };

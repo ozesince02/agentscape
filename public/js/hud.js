@@ -104,7 +104,7 @@ export class Hud {
       this.lastCrewKey = crewKey;
       $('#crew-count').textContent = crew.filter((c) => !c.parentId).length;
       $('#crew-list').innerHTML = rows
-        .map((r) => `<li class="${r.parentId ? 'sub' : ''} ${r.cls}"><span class="dot" style="background:${r.color}"></span><span class="who">${escapeHtml(r.parentId ? '↳ ' + r.name : r.name)}</span><span class="what">${escapeHtml(r.text)}</span></li>`)
+        .map((r) => `<li class="${r.parentId ? 'sub' : ''} ${r.cls}"><span class="dot" style="background:${r.color}"></span><span class="who">${escapeHtml(r.parentId ? r.name + ' · helper' : r.name)}</span><span class="what">${escapeHtml(r.text)}</span></li>`)
         .join('');
       $('#empty').hidden = crew.length > 0;
       $('#crew').hidden = crew.length === 0;
