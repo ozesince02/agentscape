@@ -1,0 +1,34 @@
+{
+  "name": "himal-camp",
+  "version": "0.1.0",
+  "description": "A tiny Himalayan camp where your Claude Code agents are the workers.",
+  "type": "module",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "node bin/start.js",
+    "demo": "node scripts/demo.js",
+    "hooks:install": "node scripts/hooks.js install",
+    "hooks:uninstall": "node scripts/hooks.js uninstall",
+    "app": "electron .",
+    "build:exe": "electron-builder --win"
+  },
+  "build": {
+    "appId": "local.himalcamp.app",
+    "productName": "Himal Camp",
+    "files": [
+      "bin/**",
+      "src/**",
+      "public/**",
+      "electron/**",
+      "node_modules/three/build/**",
+      "node_modules/three/examples/jsm/**",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis"
+    }
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  }
+}
