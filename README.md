@@ -102,3 +102,7 @@ public/             the page: Three.js scene and panels
 ```
 
 Everything runs locally. The server only listens on `127.0.0.1` and nothing is sent anywhere else. Three.js is served from `node_modules`, so it works offline.
+
+## Ideas
+
+Plans for what comes next, like answering agents from the view and more landscapes (desert, restaurant kitchen, command centre), are in [IDEAS.md](IDEAS.md).
