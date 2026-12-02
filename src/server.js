@@ -17,12 +17,24 @@ export const DEFAULT_PORT = 47821;
 
 export function defaultDataDir() {
   if (process.env.AGENTSCAPE_DATA_DIR) return process.env.AGENTSCAPE_DATA_DIR;
-  const base = process.env.APPDATA || path.join(os.homedir(), '.config');
-  const dir = path.join(base, 'agentscape');
-  // Carry over progress saved under the project's old name.
-  const old = path.join(base, 'himal-camp');
-  if (!fs.existsSync(dir) && fs.existsSync(old)) {
-    try { fs.cpSync(old, dir, { recursive: true }); } catch { /* start fresh */ }
+  // A folder in the user profile. Not AppData: apps installed from the Microsoft
+  // Store (and terminals they open) get their own private copy of AppData, so
+  // the same path could hold different progress depending on who started us.
+  const dir = path.join(os.homedir(), '.agentscape');
+  const file = path.join(dir, 'camp-state.json');
+  if (!fs.existsSync(file)) {
+    // Carry over progress from older locations; keep whichever is furthest along.
+    const base = process.env.APPDATA || path.join(os.homedir(), '.config');
+    let best = null, bestStones = -1;
+    for (const old of [path.join(base, 'agentscape'), path.join(base, 'himal-camp')]) {
+      try {
+        const stones = Number(JSON.parse(fs.readFileSync(path.join(old, 'camp-state.json'), 'utf8')).stones) || 0;
+        if (stones > bestStones) { best = old; bestStones = stones; }
+      } catch { /* not there */ }
+    }
+    if (best) {
+      try { fs.mkdirSync(dir, { recursive: true }); fs.copyFileSync(path.join(best, 'camp-state.json'), file); } catch { /* start fresh */ }
+    }
   }
   return dir;
 }

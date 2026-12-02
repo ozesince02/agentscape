@@ -6,8 +6,9 @@ import { startServer, DEFAULT_PORT } from '../src/server.js';
 const port = Number(process.env.PORT) || DEFAULT_PORT;
 
 try {
-  const { url } = await startServer({ port });
+  const { url, camp } = await startServer({ port });
   console.log(`\n  🏔  Agentscape is running at ${url}\n`);
+  console.log(`  Progress: ${camp.stones} tasks finished (saved in ${camp.dataDir})\n`);
   console.log('  Leave this window open. Your Claude Code hooks send events here.');
   console.log('  Try it without Claude: open another terminal and run  npm run demo\n');
   if (process.argv.includes('--open')) {
