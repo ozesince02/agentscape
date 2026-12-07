@@ -17,6 +17,18 @@ This starts Agentscape and opens http://127.0.0.1:47821/ in your browser. Leave 
 
 To close Agentscape, press **Ctrl+C** in that terminal, or close the terminal window. Closing the browser tab alone doesn't stop it. While it's closed, your Claude sessions work exactly as normal; their hooks just have nothing to report to.
 
+### Desktop shortcut (Windows)
+
+```powershell
+npm run shortcut
+```
+
+This puts an **Agentscape** shortcut on your desktop. Double-click it and Agentscape starts (if it isn't running already) and opens in a new window of your default browser. Agentscape itself runs in a minimized window on the taskbar titled "Agentscape - close this window to stop"; close that window to stop it. You can also right-click the shortcut and pin it to the taskbar or Start.
+
+If you move the project folder, run `npm run shortcut` again so the shortcut points to the new place.
+
+### Try it without agents
+
 To watch it work without real agents, run this in a second terminal:
 
 ```powershell

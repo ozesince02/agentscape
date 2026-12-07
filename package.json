@@ -7,6 +7,7 @@
   "scripts": {
     "start": "node bin/start.js",
     "open": "node bin/start.js --open",
+    "shortcut": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/windows/create-shortcut.ps1",
     "demo": "node scripts/demo.js",
     "hooks:install": "node scripts/hooks.js install",
     "hooks:uninstall": "node scripts/hooks.js uninstall",

@@ -3,6 +3,7 @@
 import { exec } from 'node:child_process';
 import { startServer, DEFAULT_PORT } from '../src/server.js';
 
+process.title = 'Agentscape - close this window to stop';
 const port = Number(process.env.PORT) || DEFAULT_PORT;
 
 try {
