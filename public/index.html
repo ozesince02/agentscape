@@ -51,6 +51,7 @@
   </section>
 
   <div id="bottom-right">
+    <button id="lab-toggle" title="See what each visual effect does (L)" aria-expanded="false" aria-controls="lab">✨ Look Lab</button>
     <button id="preview-toggle" title="Preview another time of day (T)">⏱ time</button>
     <div id="conn"><span class="led"></span><span class="text">connecting…</span></div>
   </div>
@@ -59,6 +60,56 @@
     <div class="preview-head"><span>Preview time of day</span><strong id="preview-label">--:--</strong></div>
     <input type="range" id="preview-slider" min="0" max="1439" step="1" />
     <button id="preview-live">Back to live</button>
+  </section>
+
+  <aside class="card" id="lab" aria-label="Look Lab" hidden>
+    <header>
+      <h2>Look Lab <span id="lab-count"></span></h2>
+      <button id="lab-close" type="button" aria-label="Close Look Lab">✕</button>
+    </header>
+    <div class="lab-scroll">
+      <form id="mood">
+        <label for="mood-text">How do you want it to feel?</label>
+        <div class="mood-row">
+          <input type="text" id="mood-text" placeholder="a cozy evening, not snowy" autocomplete="off" maxlength="200" />
+          <button class="main" type="submit">Try it</button>
+        </div>
+        <div class="chips" id="mood-chips"></div>
+        <div id="mood-result" aria-live="polite" hidden>
+          <p id="mood-why"></p>
+          <div id="mood-ask">
+            <span class="muted">What to tell an AI tool or a designer</span>
+            <q id="mood-say"></q>
+            <button type="button" id="mood-copy">Copy request</button>
+          </div>
+        </div>
+      </form>
+      <div class="lab-actions">
+        <button type="button" id="lab-original">Original</button>
+        <button type="button" id="lab-all">Everything on</button>
+        <button type="button" id="lab-compare">Before / after</button>
+      </div>
+      <button type="button" id="lab-tour" class="main wide">Show me all 12, one by one</button>
+      <div id="lab-list"></div>
+    </div>
+  </aside>
+
+  <div id="wipe" role="slider" tabindex="0" aria-label="Before and after divider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" hidden>
+    <span class="tag left">Without</span><span class="knob">⇔</span><span class="tag right">With</span>
+  </div>
+
+  <section class="card" id="show" aria-live="polite" hidden>
+    <div class="show-text">
+      <div><strong id="show-title"></strong> <span class="fx-term" id="show-term"></span></div>
+      <p id="show-what"></p>
+      <p class="muted" id="show-look"></p>
+    </div>
+    <div class="show-nav">
+      <button type="button" id="show-prev" aria-label="Previous effect">‹</button>
+      <span id="show-step"></span>
+      <button type="button" id="show-next" aria-label="Next effect">›</button>
+      <button type="button" id="show-done" class="main">Done</button>
+    </div>
   </section>
 
   <script type="module" src="js/main.js"></script>

@@ -73,6 +73,33 @@ The sky, light and stars follow your computer's clock and the sun's real positio
 
 To look at another time of day, press **T** or click **⏱ time** and drag the slider. This only previews; the camp goes back to the real time when you click **Back to live**.
 
+## Look Lab
+
+Click **✨ Look Lab** (or press **L**) to see what twelve film and game techniques do to the picture. Each has a plain name first and the trade term under it.
+
+| In plain words | The term |
+|---|---|
+| Natural patchiness | Procedural noise |
+| Bumps and grain | Normal map |
+| Wet, shiny or dull spots | Roughness map |
+| Light glowing through | Subsurface scattering |
+| Light from the whole sky | HDRI sky |
+| Shadows that soften | Soft shadows |
+| Mirror-like water | Planar reflections |
+| Soft shade in corners | Ambient occlusion |
+| Light you can see in the air | Volumetric light |
+| Snow and sparks in the air | Particles |
+| Streaks when you move | Motion blur |
+| Overall color mood | Color grade |
+
+- **Show me all 12, one by one** moves the camera and the time of day to where each effect is easiest to see, split into *without* and *with*. Drag the divider to compare.
+- **How do you want it to feel?** takes everyday words, like "a cozy evening, not snowy". It sets the effects to match, says what it changed, and writes a request with the right terms that you can paste into an AI tool or send to a designer. It matches a fixed list of words on your computer; no AI is involved.
+- **Original** turns everything off. **Everything on** goes back to the normal look. **Before / after** compares the original with your look.
+
+Your choices are remembered in the browser. The effects use the graphics card: on a laptop with built-in AMD graphics, a frame takes about three times as long to draw as the original look. If it can't keep up, Agentscape lowers the sharpness by itself, and it draws at half speed when you aren't using the page. **Original** is the lightest setting.
+
+Two simplifications: the sky light is painted from the real sun position, since a photo-based HDRI would be stuck at one hour, and motion blur follows the camera only, so walking workers stay sharp.
+
 ## Where progress is saved
 
 The teahouse progress is stored in `.agentscape\camp-state.json` in your user folder (for example `C:\Users\you\.agentscape`). Delete that file to start a new camp.
@@ -113,6 +140,12 @@ public/             the page: Three.js scene and panels
   js/workers.js       worker characters, poses and behavior
   js/nav.js           walking around obstacles
   js/hud.js           progress, clock, location and crew panels
+  js/look/            the Look Lab
+    effects.js          the twelve effects and moods in plain words
+    look.js, lab.js     effect state and before/after drawing; the panel
+    surface.js          one material with noise, bumps, shine and glow-through
+    skylight.js, shadows.js, lake.js, particles.js
+    pipeline.js         corner shade, light in the air, motion blur, color mood
 ```
 
 Everything runs locally. The server only listens on `127.0.0.1` and nothing is sent anywhere else. Three.js is served from `node_modules`, so it works offline.

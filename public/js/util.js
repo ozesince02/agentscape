@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { surface } from './look/surface.js';
 
 export function mulberry32(seed) {
   return function () {
@@ -66,9 +67,10 @@ export function toonMat(color) {
 }
 
 const flatCache = new Map();
-export function flatMat(color) {
-  if (!flatCache.has(color)) flatCache.set(color, new THREE.MeshLambertMaterial({ color, flatShading: true }));
-  return flatCache.get(color);
+export function flatMat(color, kind = 'plain') {
+  const key = `${kind}-${color}`;
+  if (!flatCache.has(key)) flatCache.set(key, surface({ color }, kind));
+  return flatCache.get(key);
 }
 
 const outlineMat = new THREE.MeshBasicMaterial({ color: 0x2b1d18, side: THREE.BackSide });
@@ -105,6 +107,7 @@ export class Smoke {
     this.origin = origin.clone();
     this.opts = { size, rise, spread, life };
     this.enabled = true;
+    this.color = new THREE.Color(color);
     this.puffs = [];
     for (let i = 0; i < count; i++) {
       const m = new THREE.SpriteMaterial({ map: softTexture(), color, transparent: true, depthWrite: false, opacity: 0 });
@@ -115,7 +118,8 @@ export class Smoke {
       this.puffs.push(s);
     }
   }
-  update(dt, strength = 1) {
+  // dark: 0 by day, 1 at night. Smoke does not shine by itself.
+  update(dt, strength = 1, dark = 0) {
     const { size, rise, spread, life } = this.opts;
     for (const s of this.puffs) {
       s.userData.age += dt;
@@ -128,6 +132,7 @@ export class Smoke {
         this.origin.z + Math.cos(sd * 1.3 + k * 2) * spread * k,
       );
       s.scale.setScalar(size * (0.4 + k * 1.6));
+      s.material.color.copy(this.color).multiplyScalar(1 - dark * 0.75);
       s.material.opacity = this.enabled ? Math.sin(Math.PI * k) * 0.55 * strength : 0;
     }
   }

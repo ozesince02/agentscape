@@ -3,6 +3,7 @@
 // that small cairns around the camp.
 import * as THREE from 'three';
 import { mulberry32, heightAt, flatMat, Smoke, easeOutBack } from './util.js';
+import { surface } from './look/surface.js';
 
 const rnd = mulberry32(1234);
 const R = (a, b) => a + rnd() * (b - a);
@@ -42,7 +43,7 @@ export class Teahouse {
 
     this.buildFoundation();
     this.buildStoneMesh();
-    this.windowMat = new THREE.MeshLambertMaterial({ color: 0x2a3140, emissive: 0xffb15a, emissiveIntensity: 0 });
+    this.windowMat = surface({ color: 0x2a3140, emissive: 0xffb15a, emissiveIntensity: 0, flatShading: false }, 'glass');
     this.buildOpenings();
 
     this.smoke = new Smoke(scene, this.toWorld(this.chimneyTop.clone()), { count: 14, color: 0xe8e8e8, size: 0.9, rise: 4.5, life: 5 });
@@ -175,16 +176,16 @@ export class Teahouse {
 
   // ---------- Meshes ----------
   buildFoundation() {
-    const plinth = new THREE.Mesh(new THREE.BoxGeometry(this.W + 0.3, this.baseY, this.D + 0.3), flatMat(0x6c655d));
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(this.W + 0.3, this.baseY, this.D + 0.3), flatMat(0x6c655d, 'stone'));
     plinth.position.y = this.baseY / 2;
     plinth.receiveShadow = plinth.castShadow = true;
     this.group.add(plinth);
-    const floor = new THREE.Mesh(new THREE.BoxGeometry(this.W - T * 2, 0.02, this.D - T * 2), flatMat(0x8a6a48));
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(this.W - T * 2, 0.02, this.D - T * 2), flatMat(0x8a6a48, 'wood'));
     floor.position.y = this.baseY + 0.01;
     floor.receiveShadow = true;
     this.group.add(floor);
     // A doorstep
-    const step = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.18, 0.6), flatMat(0x7a736a));
+    const step = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.18, 0.6), flatMat(0x7a736a, 'stone'));
     step.position.set(0, 0.09, this.D / 2 + 0.4);
     step.receiveShadow = true;
     this.group.add(step);
@@ -192,10 +193,10 @@ export class Teahouse {
 
   buildStoneMesh() {
     const stones = this.units.filter((u) => u.kind === 'stone' || u.kind === 'cairn');
-    this.stoneMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ flatShading: true }), stones.length);
+    this.stoneMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), surface({}, 'stone'), stones.length);
     this.stoneMesh.castShadow = this.stoneMesh.receiveShadow = true;
     this.stoneMesh.frustumCulled = false;
-    this.cairnMesh = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), new THREE.MeshLambertMaterial({ flatShading: true }), this.units.length - this.mainTotal);
+    this.cairnMesh = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), surface({}, 'stone'), this.units.length - this.mainTotal);
     this.cairnMesh.castShadow = true;
     this.cairnMesh.frustumCulled = false;
     let si = 0, ci = 0;
@@ -220,7 +221,7 @@ export class Teahouse {
     for (const u of this.units) {
       if (u.kind === 'roof') {
         u.meshes = u.strips.map((s, i) => {
-          const m = new THREE.Mesh(new THREE.BoxGeometry(s.size.x, s.size.y, s.size.z), flatMat(tin[(u.k + i) % 2]));
+          const m = new THREE.Mesh(new THREE.BoxGeometry(s.size.x, s.size.y, s.size.z), flatMat(tin[(u.k + i) % 2], 'metal'));
           m.position.copy(s.pos);
           m.rotation.x = s.rotX;
           m.castShadow = m.receiveShadow = true;
@@ -229,7 +230,7 @@ export class Teahouse {
           return m;
         });
       } else if (u.kind === 'chimney') {
-        const m = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.42, 0.62), flatMat(u.k % 2 ? 0x8a8175 : 0x9a9083));
+        const m = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.42, 0.62), flatMat(u.k % 2 ? 0x8a8175 : 0x9a9083, 'stone'));
         m.position.copy(u.pos);
         m.castShadow = true;
         m.visible = false;
@@ -241,7 +242,7 @@ export class Teahouse {
         const pivot = new THREE.Group();
         pivot.position.copy(u.pos);
         pivot.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), new THREE.Vector3(dir.x, 0, dir.z).normalize());
-        const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.5), new THREE.MeshLambertMaterial({ color: u.color, side: THREE.DoubleSide }));
+        const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.5), surface({ color: u.color, side: THREE.DoubleSide, flatShading: false }, 'cloth'));
         flag.position.y = -0.27;
         const swing = new THREE.Group();
         swing.add(flag);
@@ -260,14 +261,14 @@ export class Teahouse {
     gableGeo.translate(0, 0, -T / 2);
     gableGeo.rotateY(Math.PI / 2);
     const gables = [-1, 1].map((s) => {
-      const g = new THREE.Mesh(gableGeo, flatMat(0x8d857a));
+      const g = new THREE.Mesh(gableGeo, flatMat(0x8d857a, 'stone'));
       g.position.set(s * (this.W / 2 - T / 2), this.wallTop, 0);
       g.castShadow = true;
       g.visible = false;
       this.group.add(g);
       return g;
     });
-    const ridge = new THREE.Mesh(new THREE.BoxGeometry(this.W + this.overhang * 2 + 0.1, 0.16, 0.3), flatMat(0x2f6d72));
+    const ridge = new THREE.Mesh(new THREE.BoxGeometry(this.W + this.overhang * 2 + 0.1, 0.16, 0.3), flatMat(0x2f6d72, 'metal'));
     ridge.position.set(0, this.ridgeY + 0.1, 0);
     ridge.visible = false;
     this.group.add(ridge);
@@ -298,7 +299,7 @@ export class Teahouse {
       const bottom = this.baseY + o.c0 * H;
       const w = o.u1 - o.u0, h = top - bottom, mid = (o.u0 + o.u1) / 2;
       const g = new THREE.Group();
-      const frameMat = flatMat(o.kind === 'door' ? 0x7a4a2a : FRAME_COLOR);
+      const frameMat = flatMat(o.kind === 'door' ? 0x7a4a2a : FRAME_COLOR, 'wood');
       const bar = (sx, sy, x, y) => {
         const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, T + 0.06), frameMat);
         m.position.set(x, y, 0);
@@ -309,10 +310,10 @@ export class Teahouse {
       bar(0.1, h, -w / 2 - 0.02, 0);
       bar(0.1, h, w / 2 + 0.02, 0);
       if (o.kind === 'door') {
-        const door = new THREE.Mesh(new THREE.BoxGeometry(w - 0.06, h - 0.04, 0.08), flatMat(0x8b5a33));
+        const door = new THREE.Mesh(new THREE.BoxGeometry(w - 0.06, h - 0.04, 0.08), flatMat(0x8b5a33, 'wood'));
         door.position.z = 0.05;
         g.add(door);
-        const knob = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 4), flatMat(0xe0b040));
+        const knob = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 4), flatMat(0xe0b040, 'metal'));
         knob.position.set(w / 2 - 0.2, -0.1, 0.12);
         g.add(knob);
       } else {
@@ -408,14 +409,14 @@ export class Teahouse {
   makeCarry(i) {
     const u = this.units[Math.min(i, this.total - 1)];
     if (u.kind === 'stone') {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(u.size.x, u.size.y, u.size.z), new THREE.MeshLambertMaterial({ color: u.color, flatShading: true }));
+      const m = new THREE.Mesh(new THREE.BoxGeometry(u.size.x, u.size.y, u.size.z), surface({ color: u.color }, 'stone'));
       m.castShadow = true;
       return m;
     }
-    if (u.kind === 'roof') return new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.08, 0.5), flatMat(0x3f8a8f));
-    if (u.kind === 'chimney') return new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.35, 0.5), flatMat(0x8a8175));
-    if (u.kind === 'flag') return new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.08), new THREE.MeshLambertMaterial({ color: u.color }));
-    return new THREE.Mesh(new THREE.DodecahedronGeometry(u.s * 0.8, 0), flatMat(0x948b7f));
+    if (u.kind === 'roof') return new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.08, 0.5), flatMat(0x3f8a8f, 'metal'));
+    if (u.kind === 'chimney') return new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.35, 0.5), flatMat(0x8a8175, 'stone'));
+    if (u.kind === 'flag') return new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.08), surface({ color: u.color }, 'cloth'));
+    return new THREE.Mesh(new THREE.DodecahedronGeometry(u.s * 0.8, 0), flatMat(0x948b7f, 'stone'));
   }
 
   progress(n) {
@@ -442,7 +443,7 @@ export class Teahouse {
     const roofDone = this.isPlaced(this.roofStart);
     this.windowMat.emissiveIntensity = dark * (roofDone ? 1.6 : 0.9);
     this.houseLight.intensity = dark * (roofDone ? 4 : 2) * (this.isPlaced(this.courseStart[3]) ? 1 : 0);
-    this.smoke.update(dt, 0.8);
+    this.smoke.update(dt, 0.8, dark);
     for (const u of this.units) {
       if (u.kind === 'flag' && u.pivot.visible) {
         const swing = u.pivot.children[0];

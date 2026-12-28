@@ -1,6 +1,9 @@
 // The floating mountain slab, the peaks around it, the sea of clouds and the camp props.
 import * as THREE from 'three';
 import { mulberry32, hash2, heightAt, edgeRadius, flatMat, Smoke, softTexture, smoothstep } from './util.js';
+import { surface } from './look/surface.js';
+import { U } from './look/uniforms.js';
+import { Lake, lakeDistance } from './look/lake.js';
 
 const rnd = mulberry32(42);
 const R = (a, b) => a + rnd() * (b - a);
@@ -86,7 +89,7 @@ function buildSlab() {
       else pushTri(pos, col, a, d, b, c, out);
     }
   }
-  const mesh = new THREE.Mesh(triGeometry(pos, col), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
+  const mesh = new THREE.Mesh(triGeometry(pos, col), surface({ vertexColors: true }, 'ground'));
   mesh.receiveShadow = true;
   return mesh;
 }
@@ -152,8 +155,8 @@ function buildPeaks() {
   peak(-60, -215, 26, 98, -30, 99);
   peak(-30, -230, 22, 74, -30, 98);
 
-  const rock = new THREE.Mesh(triGeometry(rockPos, rockCol), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
-  const snowMat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, emissive: 0x000000 });
+  const rock = new THREE.Mesh(triGeometry(rockPos, rockCol), surface({ vertexColors: true }, 'cliff'));
+  const snowMat = surface({ vertexColors: true, emissive: 0x000000 }, 'snow');
   const snow = new THREE.Mesh(triGeometry(snowPos, snowCol), snowMat);
   const group = new THREE.Group();
   group.add(rock, snow);
@@ -163,13 +166,13 @@ function buildPeaks() {
 // ---------- Sea of clouds ----------
 function buildClouds() {
   const group = new THREE.Group();
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(1400, 48), new THREE.MeshLambertMaterial({ color: 0xdfe5ee }));
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(1400, 48), surface({ color: 0xdfe5ee, flatShading: false }, 'cloud'));
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -24;
   group.add(floor);
 
   const geo = new THREE.IcosahedronGeometry(1, 1);
-  const mat = new THREE.MeshLambertMaterial({ color: 0xe9eef5, flatShading: true });
+  const mat = surface({ color: 0xe9eef5 }, 'cloud');
   const count = 300;
   const puffs = new THREE.InstancedMesh(geo, mat, count);
   const o = new THREE.Object3D();
@@ -190,13 +193,13 @@ function buildClouds() {
 // ---------- Props ----------
 function pine(x, z, h) {
   const g = new THREE.Group();
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, h * 0.3, 5), flatMat(0x6b4a33));
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, h * 0.3, 5), flatMat(0x6b4a33, 'wood'));
   trunk.position.y = h * 0.15;
   g.add(trunk);
   const greens = [0x2f5a3c, 0x376843, 0x2a5236];
   for (let i = 0; i < 3; i++) {
     const r = h * (0.36 - i * 0.08);
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h * 0.42, 6), flatMat(greens[i]));
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h * 0.42, 6), flatMat(greens[i], 'leaf'));
     cone.position.y = h * (0.38 + i * 0.2);
     cone.rotation.y = rnd() * 3;
     cone.castShadow = true;
@@ -209,14 +212,14 @@ function pine(x, z, h) {
 
 function rhodo(x, z, s) {
   const g = new THREE.Group();
-  const bush = new THREE.Mesh(new THREE.IcosahedronGeometry(0.7 * s, 0), flatMat(0x3f6b3a));
+  const bush = new THREE.Mesh(new THREE.IcosahedronGeometry(0.7 * s, 0), flatMat(0x3f6b3a, 'leaf'));
   bush.position.y = 0.45 * s;
   bush.scale.y = 0.8;
   bush.castShadow = true;
   g.add(bush);
   const blooms = [0xd6336c, 0xe8597f, 0xc92a5a];
   for (let i = 0; i < 7; i++) {
-    const b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.13 * s, 0), flatMat(blooms[i % 3]));
+    const b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.13 * s, 0), flatMat(blooms[i % 3], 'leaf'));
     const v = new THREE.Vector3().randomDirection();
     v.y = Math.abs(v.y) * 0.8 + 0.2;
     b.position.copy(v.multiplyScalar(0.62 * s)).add(new THREE.Vector3(0, 0.45 * s, 0));
@@ -227,7 +230,7 @@ function rhodo(x, z, s) {
 }
 
 function rock(x, z, s, color = 0x8a8278) {
-  const m = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), flatMat(color));
+  const m = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), flatMat(color, 'stone'));
   m.position.copy(V(x, z)).add(new THREE.Vector3(0, s * 0.35, 0));
   m.scale.set(1, R(0.5, 0.8), R(0.8, 1.2));
   m.rotation.set(rnd(), rnd() * 3, rnd());
@@ -254,6 +257,7 @@ export class World {
     this.pilePos = V(-6.6, 2.4);
     this.tablePos = V(-3.0, 4.4);
     this.lookoutPos = V(9.6, -5.4);
+    this.tentPos = V(-7.3, 6.2);
     this.entry = V(2.6, 13.0);
     this.poles = [V(-10.6, 0.6), V(11.0, 1.4), V(1.8, -11.4)];
 
@@ -265,6 +269,9 @@ export class World {
     this.addTrail();
     this.addPoles();
     this.addNature();
+    this.addTent();
+    this.lake = new Lake(this.group);
+    this.rect(U.uLake.value.x, U.uLake.value.y, U.uLake.value.z - 0.1, U.uLake.value.w - 0.1);
     this.buildSpots();
   }
 
@@ -277,13 +284,13 @@ export class World {
     g.position.copy(this.firePos);
     for (let i = 0; i < 9; i++) {
       const a = (i / 9) * Math.PI * 2;
-      const s = new THREE.Mesh(new THREE.DodecahedronGeometry(0.2, 0), flatMat(0x77706a));
+      const s = new THREE.Mesh(new THREE.DodecahedronGeometry(0.2, 0), flatMat(0x77706a, 'stone'));
       s.position.set(Math.cos(a) * 0.55, 0.1, Math.sin(a) * 0.55);
       s.castShadow = true;
       g.add(s);
     }
     for (let i = 0; i < 3; i++) {
-      const log = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.9, 5), flatMat(0x5a3b26));
+      const log = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.9, 5), flatMat(0x5a3b26, 'wood'));
       log.rotation.z = Math.PI / 2;
       log.rotation.y = (i / 3) * Math.PI;
       log.position.y = 0.12;
@@ -305,7 +312,7 @@ export class World {
     // Log benches
     for (let i = 0; i < 4; i++) {
       const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
-      const bench = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 1.5, 6), flatMat(0x7a5536));
+      const bench = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 1.5, 6), flatMat(0x7a5536, 'wood'));
       bench.rotation.z = Math.PI / 2;
       bench.rotation.y = -a;
       bench.position.set(Math.cos(a) * 2.05, 0.18, Math.sin(a) * 2.05);
@@ -328,7 +335,7 @@ export class World {
     const geo = new THREE.BoxGeometry(1, 1, 1);
     const colors = [0x948b7f, 0xa39a8c, 0x857c71, 0xb0a594];
     for (let i = 0; i < 26; i++) {
-      const s = new THREE.Mesh(geo, flatMat(colors[i % 4]));
+      const s = new THREE.Mesh(geo, flatMat(colors[i % 4], 'stone'));
       const layer = i < 14 ? 0 : i < 22 ? 1 : 2;
       const a = rnd() * Math.PI * 2, d = rnd() * (1.1 - layer * 0.35);
       s.scale.set(R(0.6, 0.9), 0.4, R(0.4, 0.5));
@@ -338,7 +345,7 @@ export class World {
       g.add(s);
     }
     // A chisel block and a wheelbarrow-ish crate
-    const block = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.6, 0.8), flatMat(0x6e6660));
+    const block = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.6, 0.8), flatMat(0x6e6660, 'stone'));
     block.position.set(1.5, 0.3, -0.6);
     block.castShadow = true;
     g.add(block);
@@ -349,12 +356,12 @@ export class World {
   addTable() {
     const g = new THREE.Group();
     g.position.copy(this.tablePos);
-    const top = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.08, 0.8), flatMat(0x8a6240));
+    const top = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.08, 0.8), flatMat(0x8a6240, 'wood'));
     top.position.y = 0.8;
     top.castShadow = true;
     g.add(top);
     for (const [x, z] of [[-0.6, -0.32], [0.6, -0.32], [-0.6, 0.32], [0.6, 0.32]]) {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.8, 0.08), flatMat(0x6b4a30));
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.8, 0.08), flatMat(0x6b4a30, 'wood'));
       leg.position.set(x, 0.4, z);
       g.add(leg);
     }
@@ -366,7 +373,7 @@ export class World {
     lines.position.set(-0.05, 0.856, 0.02);
     lines.rotation.y = 0.1;
     g.add(lines);
-    const weight = new THREE.Mesh(new THREE.DodecahedronGeometry(0.09, 0), flatMat(0x77706a));
+    const weight = new THREE.Mesh(new THREE.DodecahedronGeometry(0.09, 0), flatMat(0x77706a, 'stone'));
     weight.position.set(0.32, 0.9, -0.18);
     g.add(weight);
     this.group.add(g);
@@ -387,7 +394,7 @@ export class World {
       const t = i / 9;
       const x = THREE.MathUtils.lerp(a.x, b.x, t) + Math.sin(t * 5) * 0.5;
       const z = THREE.MathUtils.lerp(a.z, b.z, t);
-      const s = new THREE.Mesh(new THREE.CylinderGeometry(R(0.28, 0.4), 0.42, 0.12, 6), flatMat(0x9d958a));
+      const s = new THREE.Mesh(new THREE.CylinderGeometry(R(0.28, 0.4), 0.42, 0.12, 6), flatMat(0x9d958a, 'stone'));
       s.position.copy(V(x, z)).add(new THREE.Vector3(0, 0.04, 0));
       s.rotation.y = rnd() * 3;
       s.receiveShadow = true;
@@ -399,7 +406,7 @@ export class World {
   addPoles() {
     this.poleTops = [];
     for (const p of this.poles) {
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 4.6, 6), flatMat(0x6b4a30));
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 4.6, 6), flatMat(0x6b4a30, 'wood'));
       pole.position.copy(p).add(new THREE.Vector3(0, 2.3, 0));
       pole.castShadow = true;
       this.group.add(pole);
@@ -408,6 +415,51 @@ export class World {
       this.poleTops.push(p.clone().add(new THREE.Vector3(0, 4.5, 0)));
       this.rect(p.x, p.z, 0.25, 0.25);
     }
+  }
+
+  // Ground already used by the lake or the tent.
+  taken(x, z) {
+    return lakeDistance(x, z) < 1.45 || Math.hypot(x - this.tentPos.x, z - this.tentPos.z) < 2.3;
+  }
+
+  // A trekking tent with a lamp inside.
+  addTent() {
+    const g = new THREE.Group();
+    const w = 1.05, h = 1.5, d = 1.35;
+    const tri = (pts) => {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pts.flat(), 3));
+      geo.computeVertexNormals();
+      return geo;
+    };
+    const fly = surface({ color: 0xf0982a, side: THREE.DoubleSide }, 'cloth');
+    const ends = surface({ color: 0xd9672a, side: THREE.DoubleSide }, 'cloth');
+    const A = [0, h, d], B = [0, h, -d];
+    for (const s of [-1, 1]) {
+      const foot = [s * w, 0, d + 0.05], back = [s * w, 0, -d - 0.05];
+      const mid = [s * w * 0.46, h * 0.5, 0]; // the cloth sags a little
+      const side = new THREE.Mesh(tri([A, foot, mid, foot, back, mid, back, B, mid, B, A, mid]), fly);
+      side.castShadow = true;
+      g.add(side);
+      // Front flaps, pulled open at the bottom.
+      g.add(new THREE.Mesh(tri([A, foot, [s * 0.3, 0, d + 0.12]]), ends));
+      g.add(new THREE.Mesh(tri([B, back, [0, 0, -d - 0.05]]), ends));
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, h + 0.2, 5), flatMat(0x6b4a30, 'wood'));
+      pole.position.set(0, h / 2, s * d);
+      g.add(pole);
+    }
+    const mat = new THREE.Mesh(new THREE.BoxGeometry(w * 1.8, 0.04, d * 2), flatMat(0x3d4a6b, 'cloth'));
+    mat.position.y = 0.02;
+    g.add(mat);
+    this.tentLamp = new THREE.Mesh(new THREE.IcosahedronGeometry(0.09, 1), new THREE.MeshBasicMaterial({ color: 0x5a4630 }));
+    this.tentLamp.position.set(0, 0.85, 0.1);
+    g.add(this.tentLamp);
+    g.position.copy(this.tentPos);
+    g.rotation.y = 0.75;
+    this.group.add(g);
+    g.updateMatrixWorld(true);
+    this.tentLamp.getWorldPosition(U.uLampPos.value);
+    this.rect(this.tentPos.x, this.tentPos.z, 1.35, 1.35);
   }
 
   addNature() {
@@ -427,7 +479,8 @@ export class World {
       const x = Math.cos(a) * d, z = Math.sin(a) * d;
       if (x > -3 && z > -2) continue; // keep the side facing the camera open
       if (!free(x, z)) continue;
-      this.group.add(pine(x, z, R(2.2, 4.2)));
+      const tree = pine(x, z, R(2.2, 4.2));
+      if (!this.taken(x, z)) this.group.add(tree);
       placed++;
     }
     placed = 0;
@@ -436,7 +489,8 @@ export class World {
       const d = R(8.5, edgeRadius(a) * 0.85);
       const x = Math.cos(a) * d, z = Math.sin(a) * d;
       if (!free(x, z)) continue;
-      this.group.add(rhodo(x, z, R(0.8, 1.2)));
+      const bush = rhodo(x, z, R(0.8, 1.2));
+      if (!this.taken(x, z)) this.group.add(bush);
       placed++;
     }
     placed = 0;
@@ -445,7 +499,8 @@ export class World {
       const d = R(7.5, edgeRadius(a) * 0.95);
       const x = Math.cos(a) * d, z = Math.sin(a) * d;
       if (!free(x, z, 0.8)) continue;
-      this.group.add(rock(x, z, R(0.25, 0.7)));
+      const stone = rock(x, z, R(0.25, 0.7));
+      if (!this.taken(x, z)) this.group.add(stone);
       placed++;
     }
   }
@@ -496,7 +551,9 @@ export class World {
     }
     this.fireLight.intensity = (0.6 + dark * 9) * (0.85 + Math.sin(t * 11) * 0.08 + Math.sin(t * 17) * 0.05);
     this.fireGlow.material.opacity = 0.15 + dark * 0.5;
-    this.fireSmoke.update(dt, 0.6);
+    this.tentLamp.material.color.setRGB(0.12 + dark * 1.6, 0.09 + dark * 1.0, 0.05 + dark * 0.45);
+    U.uLampCol.value.setRGB(1.5, 0.95, 0.5).multiplyScalar(dark * 1.15);
+    this.fireSmoke.update(dt, 0.6, dark);
     this.clouds.rotation.y = t * 0.002;
     // Alpenglow: the snow lights up when the sun is near the horizon.
     this.snowMat.emissive.copy(env.alpenColor).multiplyScalar(env.alpenI * 0.55);

@@ -2,6 +2,11 @@
 import * as THREE from 'three';
 import { sunPosition } from './sun.js';
 import { clamp, smoothstep } from './util.js';
+import { U } from './look/uniforms.js';
+import { SKY_GLSL } from './look/skylight.js';
+import { enableSoftShadows } from './look/shadows.js';
+
+enableSoftShadows(); // before any material is built
 
 const DEG = 180 / Math.PI;
 
@@ -25,6 +30,7 @@ for (const k of KEYS) for (const f of COLOR_FIELDS) k[f] = new THREE.Color(k[f])
 
 const tmp = {};
 for (const f of COLOR_FIELDS) tmp[f] = new THREE.Color();
+const tmpColor = new THREE.Color();
 const eveningTint = new THREE.Color(0xff9a4a);
 
 function sampleLook(altDeg, evening) {
@@ -53,20 +59,14 @@ const vertexShader = /* glsl */ `
   }
 `;
 const fragmentShader = /* glsl */ `
-  uniform vec3 zenith;
-  uniform vec3 horizon;
-  uniform vec3 sunColor;
-  uniform vec3 sunDir;
+  ${SKY_GLSL}
   uniform float sunVis;
-  uniform float glow;
   varying vec3 vDir;
   void main() {
     vec3 d = normalize(vDir);
-    float h = d.y;
-    vec3 col = h > 0.0 ? mix(horizon, zenith, pow(h, 0.5)) : horizon;
+    vec3 col = skyColor(d);
     float sd = max(dot(d, sunDir), 0.0);
-    col += sunColor * (pow(sd, 10.0) * 0.30 + pow(sd, 90.0) * 0.5) * glow;
-    col += sunColor * smoothstep(0.9990, 0.9995, sd) * sunVis * 1.5;
+    col += sunColor * smoothstep(0.9990, 0.9995, sd) * sunVis * mix(1.5, 6.0, uSky);
     gl_FragColor = vec4(col, 1.0);
     #include <colorspace_fragment>
   }
@@ -113,6 +113,9 @@ export class Sky {
       sunDir: { value: new THREE.Vector3(0, 1, 0) },
       sunVis: { value: 1 },
       glow: { value: 1 },
+      ground: { value: new THREE.Color() },
+      uSky: U.uSky,
+      uTime: U.uTime,
     };
     this.dome = new THREE.Mesh(
       new THREE.SphereGeometry(1000, 32, 20),
@@ -134,6 +137,7 @@ export class Sky {
     sc.left = -19; sc.right = 19; sc.top = 19; sc.bottom = -19; sc.near = 1; sc.far = 140;
     this.sun.shadow.bias = -0.0004;
     this.sun.shadow.normalBias = 0.03;
+    this.sun.shadow.needsUpdate = true;
     scene.add(this.sun, this.sun.target);
 
     this.moon = new THREE.DirectionalLight(0x9db4ff, 0);
@@ -170,7 +174,11 @@ export class Sky {
     this.sun.intensity = look.sunI * smoothstep(-1.5, 3, altDeg);
     this.sun.position.copy(dir).multiplyScalar(70);
     this.sun.position.y = Math.max(this.sun.position.y, 4);
-    this.sun.castShadow = this.sun.intensity > 0.05;
+    // No need to redraw shadows at night. (Switching castShadow itself would
+    // make every material rebuild at sunrise.)
+    this.sun.shadow.autoUpdate = this.sun.intensity > 0.05;
+    U.uSunDir.value.copy(dir);
+    U.uSunCol.value.copy(this.sun.color).multiplyScalar(this.sun.intensity);
 
     // Moonlight-ish fill at night (no moon disc).
     const night = 1 - smoothstep(-14, -3, altDeg);
@@ -179,8 +187,15 @@ export class Sky {
     this.hemi.color.copy(look.hemiSky);
     this.hemi.groundColor.copy(look.hemiGround);
     this.hemi.intensity = look.hemiI;
+    U.uAmbient.value.copy(look.hemiSky).multiplyScalar(look.hemiI / Math.PI);
+    // What the sky light sees below the horizon: the sea of clouds.
+    u.ground.value.copy(look.hemiSky).multiplyScalar(look.hemiI * 0.2)
+      .add(tmpColor.copy(this.sun.color).multiplyScalar(this.sun.intensity * 0.09))
+      .lerp(tmpColor.copy(look.hemiGround).multiplyScalar(look.hemiI * 0.3), 0.45);
 
     this.scene.fog.color.copy(look.horizon);
+    U.uFogLin.value.copy(look.horizon);
+    U.uHalo.value.copy(look.sun).multiplyScalar(u.glow.value);
 
     this.stars.material.opacity = look.stars;
     this.stars.visible = look.stars > 0.01;
